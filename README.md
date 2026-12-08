@@ -5,8 +5,7 @@
 
 An operator supervised, single host platform for running robotics perception evaluations on a GPU, observing failures, and verifying controlled recovery. It combines a FastAPI control plane, a persistent SQLite queue, an independent Docker GPU worker, attempt scoped artifacts, MLflow tracking, incident diagnosis, and approval gated remediation.
 
-**Project status:** Working engineering prototype validated on a Windows 11 workstation with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU. It is not a production cluster, autonomous infrastructure operator, or demonstration of AMD ROCm support.
-
+**Project status:** Working engineering prototype validated on a Windows 11 workstation with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU.
 ## What is implemented
 
 | Capability | Current implementation |
