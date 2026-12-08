@@ -1,6 +1,7 @@
 # Robotics AI Operations Platform
 
 [![Python tests](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/test.yml/badge.svg)](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/test.yml)
+[![Docker CPU integration](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/docker-integration.yml/badge.svg)](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/docker-integration.yml)
 
 An operator supervised, single host platform for running robotics perception evaluations on a GPU, observing failures, and verifying controlled recovery. It combines a FastAPI control plane, a persistent SQLite queue, an independent Docker GPU worker, attempt scoped artifacts, MLflow tracking, incident diagnosis, and approval gated remediation.
 
@@ -105,7 +106,7 @@ See [shared memory remediation details](README_SHARED_MEMORY_REMEDIATION.md) and
 
 ## Tests, scope, and limitations
 
-Run `python -m pytest -q` locally or review the [GitHub Actions runs](https://github.com/Diluna98/robotics-ai-operations/actions). CI tests application logic and simulated failures; it does not provision an NVIDIA GPU or reproduce the recorded live incident. Published metrics are from a single development workstation.
+Run `python -m pytest -q` locally or review the [GitHub Actions runs](https://github.com/Diluna98/robotics-ai-operations/actions). CI tests application logic on Windows and Ubuntu. A separate CPU Docker integration workflow starts the API, worker, SQLite and MLflow services, submits a real fixture audit, and verifies the tracked result. Neither workflow provides an NVIDIA GPU or reproduces the recorded live incident. Published GPU metrics are from a single development workstation. See [CI validation details](docs/ci.md).
 
 This prototype uses one shared host and SQLite. There are no multi tenant identities, GPU admission controls, hard job execution limits, automatic Docker configuration changes, validated cross host scheduling, or learned / Active Inference remediation policies. GPU telemetry represents **whole device samples**, not isolated job energy or utilization. MLflow and the API are not ready for public network exposure. No independent laboratory adoption or full robotics data pilot is claimed.
 
