@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Controlled CUDA memory remediation v1
 
 An additive update to Robotics AI Operations Platform. A recorded, terminal YOLO CUDA memory failure can lead to a proposed replacement job with half the original batch size. The original job, its artifacts and its history are left unchanged.

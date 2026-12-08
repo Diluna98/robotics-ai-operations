@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Controlled worker crash recovery test
 
 This test is intentionally isolated from normal production worker behavior. It adds a **separate module** for a one-off probe container. The standard `robotics_ai_ops.worker` is unchanged. The probe holds **one exact newly submitted job ID** after it has been claimed. The test script abruptly terminates the probe before evaluation begins and verifies that a normal worker can reclaim the job after the short lease expires.

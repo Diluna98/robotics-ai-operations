@@ -1,52 +1,47 @@
-.venv/
-__pycache__/
-.pytest_cache/
-*.py[cod]
-state/
-artifacts/
-models/*.pt
-.env
-*.sqlite3*
-# Credentials
+# Environment and credentials
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Python
+# Python and tooling
 .venv/
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# Runtime data
-/state/
-/backups/
-/artifacts/
-/reports/
-/logs/
+# Runtime databases and outputs
+state/
+artifacts/
+backups/
+reports/
+logs/
+runs/
+mlruns/
 *.sqlite
 *.sqlite3
+*.sqlite3-*
 *.db
 *.db3
 *.log
 
-# Models and datasets
-/models/
-/datasets/
-/runs/
-/mlruns/
+# Local model and dataset assets
+models/
+datasets/
+yolo*.pt
 *.pt
 *.pth
 *.onnx
 *.blob
 *.engine
+*.zip
 
-# Editor and OS
+# Editors and operating systems
 .vscode/
 .idea/
 .DS_Store

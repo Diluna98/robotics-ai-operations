@@ -1,26 +1,39 @@
-# Architecture and engineering decisions
+# Architecture and engineering boundaries
 
-## Data flow
+## Responsibilities
 
-1. Client submits a registered dataset ID and evaluation kind through authenticated HTTP.
-2. API writes a queued record and event to local SQLite with WAL enabled.
-3. Independent worker acquires the oldest available job in a short SQLite transaction, recording an owner and lease expiry.
-4. A heartbeat renews the lease while the evaluator audits labels or invokes Ultralytics detection validation.
-5. Worker writes telemetry CSV and a JSON result in a per job artifact directory, then transitions the database record.
-6. Client polls status or retrieves the result and events. API never runs GPU workloads.
+The FastAPI control plane accepts registered dataset and model IDs, authenticates the client, creates durable jobs, and exposes status, incident, and remediation endpoints. It never evaluates GPU models. Jobs, attempts, and events live in a single host SQLite database using WAL and atomic claims.
 
-## Trust boundary
+An independent worker claims an available job, renews its lease, performs a YOLO annotation audit or Ultralytics validation, and publishes output from an isolated attempt directory only if its attempt and lease are still current. An interrupted or superseded worker can leave private artifacts but cannot publish them as the final result. Execution is at least once, not exactly once.
 
-The API cannot execute arbitrary commands. Caller chooses IDs only; an administrator controls the catalog and mounts. The catalog is loaded at process startup and all services require restart after registry changes. API key is mandatory and must be at least 16 characters, and is verified with constant time comparison. Only use on localhost or an appropriately secured private network.
+The optional GPU worker image includes CUDA enabled PyTorch. The GPU Compose overlay replaces the default worker service; it is not an additional parallel worker. GPU telemetry contains whole device `nvidia-smi` samples and cannot establish per job energy or isolated GPU utilization.
 
-## Durability and concurrency
+An independent MLflow exporter observes completed, committed results and records their metrics and selected artifacts. Failed exports do not change job success. An Operations Supervisor periodically scans job state without changing the jobs database and writes findings to a separate incident ledger.
 
-SQLite writes use `BEGIN IMMEDIATE` for atomic job claims. The worker may die before result commit; lease renewal stops and the next worker can reclaim the job after the timeout. A per job directory isolates artifacts. Because evaluator execution is not transactional, the model can run twice if the worker crashes or loses its lease. This version provides at least once execution with single winner database finalization, not exactly once execution.
+The API hosts a remediation ledger. For supported failures, it constructs a constrained candidate job while preserving the original failure. A distinct operator key and explicit acknowledgement are required for submission. Verification inspects the replacement job metrics, attempt pointer, and committed `result.json`. No automated Docker memory reconfiguration or LLM infrastructure control exists.
 
-## Reproducibility
+## Operational trust boundary
 
-Audit records class counts, box validation issues and elapsed time. Model validation records mAP and parameters. However, the system currently does not capture code revision, model hash, dataset manifest, CUDA runtime or GPU model per job in a signed provenance record. These are necessary before publishing comparative accuracy or performance claims.
+* Registered models, datasets, and mounted paths are controlled by an administrator. API callers cannot submit arbitrary shell commands or model file paths.
+* A single shared API key protects endpoints. A different operator key protects approval. These are not substitutes for per user identities, role based access control, TLS, or rate limits.
+* A PyTorch serialized weight file is executable input and must come from a trusted source.
+* The service is intended for a local development workstation or a controlled private lab. MLflow is also bound to localhost.
+* SQLite and artifact volumes must stay on the same host. Do not mount the SQLite queue across multiple hosts over an unreliable shared filesystem.
+* Backups must use SQLite's online backup API. Do not delete named Docker volumes as part of routine rollback.
 
-## Roadmap
+## Failure and consistency model
 
-Replace SQLite with PostgreSQL when multiple hosts are needed; add enqueue idempotency, job timeout controls, trace correlation and real user authorization; add a proper GPU worker image and CI validation of its CUDA setup; integrate a genuine workload optimization agent after verifying observation and rollback.
+| Boundary | Guarantee or limitation |
+| --- | --- |
+| Job claims | Transactional state change and renewable lease |
+| Worker crash | Reclaim after lease expiry, subject to bounded attempts |
+| Model execution | May run more than once after interruption |
+| Artifact commit | One authoritative committed attempt referenced by a succeeded database row |
+| Incident detection | Evidence based classification, not a proof of root cause |
+| Remediation submission | Separate job after explicit operator approval; idempotency limits duplicates |
+| Remediation verification | Checks the candidate result and committed artifacts, not causal effectiveness |
+| Metrics | Whole device GPU observations; no per request energy attribution |
+
+## Known gaps
+
+The platform has no PostgreSQL or multi host deployment, tenant authorization, hard resource limits, cancellation guarantee, complete dependency and asset hashes, pinned container digests, signed provenance records, or validated optimization policy. A real external lab pilot on held out robot data is still needed. See [acceptance gates](acceptance.md) and the [shared memory recovery case study](case_studies/shared_memory_recovery.md).

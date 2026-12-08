@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Docker and MLflow integration: local Windows workstation
 
 This update is additive. It does not replace the proven Windows CUDA worker or move existing records.

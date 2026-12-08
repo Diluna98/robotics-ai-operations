@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Shared memory incident diagnosis and controlled YOLO remediation
 
 An additive change to the Robotics AI Operations Platform. This patch is based on the real error recorded in job `43bb7735ed6448b784a3733ff0b4fa88`:
