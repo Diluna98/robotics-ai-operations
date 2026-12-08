@@ -13,15 +13,7 @@ experiment tracking, incident diagnosis and operator approved recovery.
 
 <img src="docs/media/architecture.gif" alt="Animated Robotics AI Operations Platform architecture" width="360">
 
-**Demonstration video (57 seconds)**
-
-[![Watch the platform demonstration](docs/media/demo_poster.png)](docs/media/recovery_demo.mp4)
-
-[Watch the MP4 demonstration](docs/media/recovery_demo.mp4)
-
-*These are illustrated reconstructions based on recorded development tests, not live
-screen recordings. `VERIFIED` denotes successful replacement execution and artifact
-checks, not a proven cause of the original shared memory failure.*
+https://github.com/user-attachments/assets/4b2acbf8-e311-49f5-8563-3f4614cb5f49
 
 ## What is implemented
 
