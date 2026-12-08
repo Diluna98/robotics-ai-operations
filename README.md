@@ -6,6 +6,23 @@
 An operator supervised, single host platform for running robotics perception evaluations on a GPU, observing failures, and verifying controlled recovery. It combines a FastAPI control plane, a persistent SQLite queue, an independent Docker GPU worker, attempt scoped artifacts, MLflow tracking, incident diagnosis, and approval gated remediation.
 
 **Project status:** Working engineering prototype validated on a Windows 11 workstation with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU.
+## Visual walkthrough
+
+The animated architecture walkthrough highlights the API, durable queue, independent workers,
+experiment tracking, incident diagnosis and operator approved recovery.
+
+<img src="docs/media/architecture.gif" alt="Animated Robotics AI Operations Platform architecture" width="360">
+
+**Demonstration video (57 seconds)**
+
+[![Watch the platform demonstration](docs/media/demo_poster.png)](docs/media/recovery_demo.mp4)
+
+[Watch the MP4 demonstration](docs/media/recovery_demo.mp4)
+
+*These are illustrated reconstructions based on recorded development tests, not live
+screen recordings. `VERIFIED` denotes successful replacement execution and artifact
+checks, not a proven cause of the original shared memory failure.*
+
 ## What is implemented
 
 | Capability | Current implementation |
