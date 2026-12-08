@@ -1,0 +1,27 @@
+# CUDA-enabled worker. API, SQLite queue and MLflow remain in their original images.
+# Pinned PyTorch image includes CUDA; do not install CPU-only torch on top of it.
+FROM pytorch/pytorch:2.9.0-cuda12.6-cudnn9-runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics \
+    MPLCONFIGDIR=/tmp/matplotlib
+WORKDIR /workspace
+
+# Runtime system libraries needed by OpenCV and image preprocessing.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml /workspace/
+COPY src /workspace/src
+RUN python -m pip install --no-cache-dir . ultralytics==8.3.240 \
+    && python -m pip check
+
+# Match the UID used by the existing API and CPU worker for named volumes.
+RUN useradd -m -u 10001 robotops && \
+    mkdir -p /workspace/state /workspace/artifacts /workspace/models /workspace/datasets && \
+    chown -R robotops:robotops /workspace/state /workspace/artifacts
+USER robotops
+ENV HOME=/home/robotops
+CMD ["robotops-worker"]

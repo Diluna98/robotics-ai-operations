@@ -1,0 +1,17 @@
+{
+  "datasets": {
+    "demo_cones": {
+      "root": "/workspace/fixtures/demo_cones",
+      "yaml": "data.yaml"
+    },
+    "coco128": {
+      "root": "/workspace/datasets/coco128",
+      "yaml": "data.container.yaml"
+    }
+  },
+  "models": {
+    "yolo11n": {
+      "path": "/workspace/models/yolo11n.pt"
+    }
+  }
+}

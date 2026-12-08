@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robotics-ai-ops"
+version = "0.1.0"
+description = "Durable robotics perception model evaluation service with GPU worker"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1", "pydantic>=2,<3", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+vision = ["ultralytics>=8.3,<9"]
+test = ["pytest>=8,<10", "httpx>=0.27,<1"]
+
+[project.scripts]
+robotops-worker = "robotics_ai_ops.worker:main"
+robotops-client = "robotics_ai_ops.client:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

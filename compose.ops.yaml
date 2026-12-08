@@ -1,0 +1,16 @@
+# Additional read only diagnostic supervisor against the existing job volume.
+services:
+  supervisor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "robotics_ai_ops.ops_supervisor", "--interval", "15"]
+    environment:
+      ROBOTOPS_DB: /workspace/state/jobs.sqlite3
+      ROBOTOPS_INCIDENTS_DB: /workspace/state/incidents.sqlite3
+    volumes:
+      - robotops_state:/workspace/state
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

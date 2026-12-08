@@ -1,0 +1,29 @@
+# Add to compose.integration.yaml using:
+#   docker compose -f compose.integration.yaml -f compose.gpu.yaml ...
+# Override the existing worker. Do NOT launch a second worker against the same SQLite queue.
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    environment:
+      YOLO_CONFIG_DIR: /tmp/ultralytics
+      MPLCONFIGDIR: /tmp/matplotlib
+      HOME: /home/robotops
+    volumes:
+      - type: bind
+        source: ./datasets/coco128
+        target: /workspace/datasets/coco128
+        read_only: true
+      - type: bind
+        source: ./yolo11n.pt
+        target: /workspace/models/yolo11n.pt
+        read_only: true
+    shm_size: "1gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

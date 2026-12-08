@@ -1,0 +1,36 @@
+# CPU baseline deployment. Install vision extra and compatible GPU runtime before GPU use.
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    environment:
+      ROBOTOPS_DB: /workspace/state/jobs.sqlite3
+      ROBOTOPS_CATALOG: /workspace/config/catalog.json
+      ROBOTOPS_ARTIFACTS: /workspace/artifacts
+    volumes:
+      - robotops_state:/workspace/state
+      - robotops_artifacts:/workspace/artifacts
+      - ./fixtures:/workspace/fixtures:ro
+      - ./models:/workspace/models:ro
+      - ./config:/workspace/config:ro
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["robotops-worker"]
+    env_file: .env
+    environment:
+      ROBOTOPS_DB: /workspace/state/jobs.sqlite3
+      ROBOTOPS_CATALOG: /workspace/config/catalog.json
+      ROBOTOPS_ARTIFACTS: /workspace/artifacts
+    volumes:
+      - robotops_state:/workspace/state
+      - robotops_artifacts:/workspace/artifacts
+      - ./fixtures:/workspace/fixtures:ro
+      - ./models:/workspace/models:ro
+      - ./config:/workspace/config:ro
+    restart: unless-stopped
+
+volumes:
+  robotops_state:
+  robotops_artifacts:

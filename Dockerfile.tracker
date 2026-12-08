@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+WORKDIR /workspace
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY pyproject.toml /workspace/
+COPY src /workspace/src
+RUN pip install --no-cache-dir . mlflow==3.7.0 SQLAlchemy==2.0.58
+RUN useradd -m -u 10001 robotops && mkdir -p /workspace/state /workspace/artifacts && chown -R robotops:robotops /workspace/state /workspace/artifacts
+USER robotops
+CMD ["python", "-m", "robotics_ai_ops.mlflow_exporter"]

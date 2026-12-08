@@ -1,0 +1,17 @@
+{
+  "datasets": {
+    "demo_cones": {
+      "root": "fixtures/demo_cones",
+      "yaml": "data.yaml"
+    },
+    "coco128": {
+      "root": "C:\\home\\robotics_ai_ops_v1\\datasets\\coco128",
+      "yaml": "data.yaml"
+    }
+  },
+  "models": {
+    "yolo11n": {
+      "path": "C:\\home\\robotics_ai_ops_v1\\yolo11n.pt"
+    }
+  }
+}

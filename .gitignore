@@ -1,0 +1,53 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+state/
+artifacts/
+models/*.pt
+.env
+*.sqlite3*
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data
+/state/
+/backups/
+/artifacts/
+/reports/
+/logs/
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+*.log
+
+# Models and datasets
+/models/
+/datasets/
+/runs/
+/mlruns/
+*.pt
+*.pth
+*.onnx
+*.blob
+*.engine
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,77 @@
+# Local single-host integration: CPU audit worker, durable API, MLflow tracker.
+# This configuration intentionally does not promise CUDA inside the worker.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment: &robotops_env
+      ROBOTOPS_DB: /workspace/state/jobs.sqlite3
+      ROBOTOPS_CATALOG: /workspace/config/catalog.compose.json
+      ROBOTOPS_ARTIFACTS: /workspace/artifacts
+    volumes: &robotops_mounts
+      - robotops_state:/workspace/state
+      - robotops_artifacts:/workspace/artifacts
+      - ./fixtures:/workspace/fixtures:ro
+      - ./config:/workspace/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["robotops-worker"]
+    env_file: .env
+    environment: *robotops_env
+    volumes: *robotops_mounts
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+    restart: unless-stopped
+
+  tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile.tracker
+    environment:
+      <<: *robotops_env
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      ROBOTOPS_MLFLOW_EXPERIMENT: robotics-ai-ops
+    volumes:
+      - robotops_state:/workspace/state
+      - robotops_artifacts:/workspace/artifacts
+    depends_on:
+      mlflow:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  robotops_state:
+  robotops_artifacts:
+  mlflow_data:
