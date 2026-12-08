@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Durable artifact publication and GPU crash recovery
 
 This update is for the existing `robotics_ai_ops_v1` project that already has the Docker Compose GPU worker and MLflow tracker. It is an incremental change, not a new deployment. It changes no SQLite table schema and does not delete old artifacts or Docker volumes.

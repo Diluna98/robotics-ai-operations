@@ -1,3 +1,0 @@
-[console_scripts]
-robotops-client = robotics_ai_ops.client:main
-robotops-worker = robotics_ai_ops.worker:main

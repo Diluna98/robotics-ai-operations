@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Containerized GPU worker, first acceptance test
 
 This update is additive to the already-running `robotics_ai_ops_v1` Docker/MLflow integration. It replaces the existing **worker service image** with one containing CUDA PyTorch and YOLO; it does not start a second worker, change the API/MLflow images, or remove Docker volumes. It assumes `datasets/coco128/data.yaml`, the COCO128 images, and `yolo11n.pt` already exist on the Windows host, as in the earlier successful Windows evaluation.

@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Inference interruption test, isolated GPU evaluation recovery
 
 This is a **laboratory fault injection test only**. It is an additive change to the existing `robotics_ai_ops_v1` deployment that already passed the atomic artifact recovery test. It adds a special one shot worker entry point and does not change the ordinary worker or database.

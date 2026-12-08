@@ -1,3 +1,5 @@
+> **Historical implementation note:** This document records an incremental development stage. Instructions to extract patch archives and statements about earlier untested features may be outdated. For the integrated repository, use [README.md](README.md) and [the current deployment runbook](docs/INTEGRATION.md).
+
 # Operational diagnosis supervisor, version 1
 
 This update is additive to the already deployed Robotics AI Operations Platform. It creates a separate **read only job diagnostics supervisor**, an incident ledger, and authenticated incident API endpoints. It never submits jobs, changes worker leases, restarts containers, modifies GPU settings, or approves remediation. Incident classifications are hypotheses based on recorded evidence.
