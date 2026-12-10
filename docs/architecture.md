@@ -12,6 +12,16 @@ An independent MLflow exporter observes completed, committed results and records
 
 The API hosts a remediation ledger. For supported failures, it constructs a constrained candidate job while preserving the original failure. A distinct operator key and explicit acknowledgement are required for submission. Verification inspects the replacement job metrics, attempt pointer, and committed `result.json`. No automated Docker memory reconfiguration or LLM infrastructure control exists.
 
+## Local investigator and causal audit
+
+The optional investigator is invoked by an authenticated Operations API request on an existing incident. The API sends bounded incident context to the locally hosted Research Assistant bridge, which uses a local Ollama model. V3 provides allowlisted diagnostic tools for jobs, events, incident history and MLflow runs. V4 additionally checks referenced evidence values and experiment consistency. The paths are alternatives, rather than sequential model passes.
+
+Agent reports and proposals are persisted in the Operations ledger. The v5.2 causal claim auditor operates on a saved grounded v4 report using deterministic checks against available structured records. A successful evidence citation establishes a recorded value, not that a causal explanation is true. Audit flags are advisory, not automatically verified hallucinations.
+
+The bridge's diagnostic API access is bounded to approved read operations. The model cannot select arbitrary URLs, shell commands or API credentials. No diagnostic report can bypass the existing operator credential, explicit acknowledgement, allowed remediation configuration and execution checks. The platform remains local, with no general production identity or tenancy controls.
+
+The multi incident evaluation harness can inventory recorded failed jobs, retrieve partial existing reports and optionally replay diagnostics with an explicit confirmation flag. Historical incidents, isolated injected failures, and provisional claim benchmarks are labeled separately. The available data do not establish agent diagnosis accuracy across multiple real failure classes. See the [final engineering validation](final_engineering_validation_2026_12_10.md).
+
 ## Operational trust boundary
 
 * Registered models, datasets, and mounted paths are controlled by an administrator. API callers cannot submit arbitrary shell commands or model file paths.
