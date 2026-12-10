@@ -32,3 +32,13 @@ This is evidence of workflow execution and auditable recovery, not an isolated c
 Before claiming readiness for a broader laboratory pilot, rerun the documented tests on the target machine, pin model and dataset provenance, conduct a backup and restore drill, capture container and CUDA environment metadata, and run controlled repeated failure and recovery trials. For model quality claims, evaluate on a held out, representative robotics data split with a reference Ultralytics run. Obtain real collaborator feedback and document operational incidents separately from deliberate injection experiments.
 
 See [pilot protocol](pilot_protocol.md), [architecture](architecture.md), and [security boundaries](../SECURITY.md).
+
+## December 2026 engineering validation update
+
+The final documented engineering run exercised three failure categories, with intentionally different provenance. The PyTorch DataLoader worker bus error and subsequent approved `workers=0` replacement were a historical workload case. An invalid dataset configuration and a bounded CUDA allocation failure were deliberately injected into isolated laboratory environments. The deterministic supervisor classified each case as expected, based on the workstation outputs.
+
+A fresh investigation on the historical DataLoader incident found that v3 proposed three redundant experiments and v4 returned `no_further_experiment`. All three v3 proposals were blocked as `EXISTING_REMEDIATION`. The v5.2 audit flagged seven report claims for further review. These are automated findings, not an independently established hallucination rate.
+
+The v5.2 benchmark reported 86.67 percent classification accuracy on 30 provisionally annotated claims. It is not the accuracy of the entire GPU investigator. The agentic investigator has not been evaluated across all three failure categories and general reliability remains unproven.
+
+See the [final engineering validation report](final_engineering_validation_2026_12_10.md), which distinguishes logged workstation outputs from independent verification and excludes private raw artifacts.

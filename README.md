@@ -6,25 +6,27 @@
 An operator supervised, single host platform for running robotics perception evaluations on a GPU, observing failures, and verifying controlled recovery. It combines a FastAPI control plane, a persistent SQLite queue, an independent Docker GPU worker, attempt scoped artifacts, MLflow tracking, incident diagnosis, and approval gated remediation.
 
 **Project status:** Working engineering prototype validated on a Windows 11 workstation with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU.
+
+**December 2026 validation:** One historical DataLoader failure and recovery, two isolated laboratory failure injections, and a fresh v3 versus v4 decision comparison on the historical incident. These results validate selected engineering behavior, not general agent accuracy. [Read the final report](docs/final_engineering_validation_2026_12_10.md).
 ## Visual walkthrough
 
-The animated architecture walkthrough highlights the API, durable queue, independent workers,
-experiment tracking, incident diagnosis and operator approved recovery.
+This updated animation follows the current platform, from a registered evaluation job through incident detection, evidence retrieval, claim auditing and optional operator approved recovery.
 
-<img src="docs/media/architecture.gif" alt="Animated Robotics AI Operations Platform architecture" width="360">
+<img src="docs/media/agentic_walkthrough.gif" alt="Animated six stage workflow: submit, execute, detect, investigate, audit, and operator controlled recovery" width="900">
 
-https://github.com/user-attachments/assets/4b2acbf8-e311-49f5-8563-3f4614cb5f49
+**What the steps mean:** The FastAPI API submits a registered workload to SQLite. The Docker worker runs it and commits its result. The supervisor records supported incident classifications. A local Research Assistant bridge can invoke the v3 investigator with bounded evidence tools or the v4 grounded investigator. The v5.2 auditor checks a saved v4 report for questionable claims. Only a separate, explicit operator approval can submit a constrained replacement job.
 
-## Optional LLM, Slurm and kernel experiments
+The investigator and auditor are advisory. A decision of `no_further_experiment` does not create a replacement job. The audit is not another LLM inference and does not establish causal truth.
 
-A local Ollama investigator or the existing Research Assistant GPU agent can review a recorded incident and advise one of the
-existing constrained remediations. Proposed actions still require a distinct
-operator key before the normal worker runs a replacement. An optional single
-node CPU Slurm container demonstrates an actual batch launcher. A separate
-Triton fused operator demonstration checks correctness and measures latency,
-including a regression comparator. These are experimental and are not an
-unattended infrastructure agent, a GPU Slurm cluster or a validated kernel
-speedup. [Setup and test guide](README_AGENT_SLURM_KERNEL.md). [Reuse your GPU agent](README_REUSE_GPU_AGENT.md).
+The [original architecture animation](docs/media/architecture.gif) and [recorded recovery demonstration](docs/media/recovery_demo.mp4) cover the earlier queue, worker and operator approval workflow. They do not demonstrate the later Research Assistant bridge or causal audit.
+
+For technical details, see the [evidence investigator](README_EVIDENCE_AGENT_V3.md), [grounded investigator](README_GROUNDED_AGENT_V4.md), [causal claim audit](README_CAUSAL_CLAIM_AUDIT.md) and [final engineering validation](docs/final_engineering_validation_2026_12_10.md).
+
+## Optional agent, Slurm and kernel experiments
+
+The optional local Ollama investigator and Research Assistant bridge support bounded v3 diagnostic evidence retrieval and v4 citation grounded investigation. The v5.2 deterministic audit examines stored explanations without making another model call or executing a proposed action. An independent operator must explicitly approve any eligible remediation before the normal worker runs it.
+
+A separate single node CPU Slurm example and a Triton fused operator demonstration remain experiments, not production GPU cluster scheduling or a demonstrated kernel speedup. See the [experiment guide](README_AGENT_SLURM_KERNEL.md) and [Research Assistant integration](README_REUSE_GPU_AGENT.md).
 
 ## What is implemented
 
@@ -39,28 +41,63 @@ speedup. [Setup and test guide](README_AGENT_SLURM_KERNEL.md). [Reuse your GPU a
 | Remediation | A proposed replacement job with reduced batch size or `workers=0`, requiring a distinct operator credential and explicit acknowledgement |
 | Verification | Replacement job metrics and committed artifact provenance checks; original failed job retained |
 | Testing | Python unit and integration tests plus GitHub Actions on Ubuntu and Windows; live GPU validation performed on one workstation |
+| Agentic investigation | v3 bounded diagnostic tools, v4 citation grounded reports, and prior remediation awareness via the local Research Assistant bridge |
+| Causal auditing | v5.2 deterministic advisory audit of report claims and unsupported comparisons |
+| Evaluation | Multi incident capture and scoring harness; one historical GPU incident plus two isolated laboratory failure categories validated |
 
 ## System architecture
 
 ```mermaid
-flowchart LR
-    Client["CLI or HTTP client"] --> API["FastAPI control plane"]
-    API <--> Jobs[("SQLite jobs and events")]
-    Worker["Independent CPU or GPU worker"] <--> Jobs
-    Worker --> Artifacts[("Attempt artifacts")]
-    Supervisor["Periodic supervisor"] --> Jobs
-    Supervisor --> Incidents[("Incident ledger")]
+flowchart TB
+    Client["Researcher or operator"]
+    subgraph Control["Authenticated control plane and persistent state"]
+        API["FastAPI control plane"]
+        Jobs[("SQLite jobs and events")]
+        Incidents[("Incident ledger")]
+        Reports[("Investigation reports and remediation plans")]
+        Audit["v5.2 causal claim audit"]
+    end
+    subgraph Execution["Evaluation and observability"]
+        Worker["Independent Docker CPU or CUDA worker"]
+        Artifacts[("Committed attempt artifacts and GPU telemetry")]
+        Supervisor["Operations Supervisor"]
+        Exporter["MLflow exporter"]
+        MLflow[("MLflow server")]
+    end
+    subgraph Investigation["Local advisory investigator"]
+        Bridge["Research Assistant bridge: v3 evidence tools or v4 grounding"]
+        Ollama["Local Ollama model"]
+    end
+
+    Client -->|Submit or inspect| API
+    API <--> Jobs
+    Worker <--> Jobs
+    Worker --> Artifacts
+    Supervisor -->|Read job evidence| Jobs
+    Supervisor -->|Record classification| Incidents
     API <--> Incidents
-    API <--> Plans[("Remediation plans")]
-    API -->|Approved replacement| Jobs
-    Tracker["MLflow exporter"] --> Jobs
-    Tracker --> Artifacts
-    Tracker --> MLflow["MLflow server"]
+    API <--> Reports
+    Exporter -->|Read terminal jobs| Jobs
+    Exporter -->|Read committed data| Artifacts
+    Exporter --> MLflow
+    API -->|Request investigation| Bridge
+    Bridge --> Ollama
+    Bridge -->|Bounded read tools| API
+    Bridge -->|Read historical run evidence| MLflow
+    Bridge -->|Return report and citations| API
+    API -->|Audit saved v4 report| Audit
+    Audit -->|Advisory claim classifications| API
+    Client -->|Separate operator approval| API
+    API -->|Only approved candidate jobs| Jobs
 ```
 
-The API never runs model evaluation. The supervisor classifies evidence and records incidents but does not execute corrective actions. The operator must approve a proposed replacement. Worker execution has **at least once** semantics; only one attempt may commit the authoritative result.
+**Execution boundary:** The API persists jobs but never performs model evaluation. The independent worker uses renewable leases and publishes one authoritative committed result. The MLflow exporter observes completed jobs, while the supervisor reads job evidence and writes a separate incident record.
 
-See [architecture and design boundaries](docs/architecture.md).
+**Reasoning boundary:** The v3 and v4 investigators are alternative calls through the local Research Assistant bridge and Ollama. Their diagnostic tools read the Operations API and MLflow. The v4 path checks evidence citations and experimental consistency. The v5.2 audit is a deterministic check on stored claims, not an independent LLM or a substitute for expert review.
+
+**Authority boundary:** Neither the model nor the auditor can approve an intervention. Constrained replacement jobs require a separate operator credential and explicit acknowledgement. Verification checks candidate results and artifact provenance, not whether the suspected root cause has been proven.
+
+The current engineering evidence covers one historical DataLoader recovery, two isolated laboratory failures, and a v3 versus v4 comparison on the historical case. It does not establish general investigator reliability, workload specific GPU energy gains or production readiness. See [architecture details](docs/architecture.md) and the [final validation report](docs/final_engineering_validation_2026_12_10.md).
 
 ## Verified operational case
 
