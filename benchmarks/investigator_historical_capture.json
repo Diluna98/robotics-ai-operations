@@ -1,0 +1,72 @@
+{
+  "schema_version": "investigator_capture_v1",
+  "incident_id": "2d1887a4297618d4db9e7ae3",
+  "incident_code": "DATALOADER_SHARED_MEMORY_PRESSURE",
+  "source": "historical_user_reported_manual_transcription_not_new_capture",
+  "created_at_utc": null,
+  "versions": {
+    "v3": {
+      "version": "v3",
+      "status": "historical_user_reported_not_live",
+      "report_id": "12120340c8f34c80a27cba1d",
+      "disposition": "EXISTING_PLAN_VERIFIED",
+      "decision": null,
+      "tool_calls": 4,
+      "tool_names": [
+        "get_job_details",
+        "get_job_events",
+        "get_incident_history",
+        "search_mlflow_runs"
+      ],
+      "experiments_proposed": 3,
+      "experiments": null,
+      "verified_facts": null,
+      "audit_total": null,
+      "audit_flagged": null,
+      "latency_ms": null,
+      "tokens": null
+    },
+    "v4": {
+      "version": "v4",
+      "status": "historical_user_reported_not_live",
+      "report_id": "48ad87bdb28e475296239a69",
+      "disposition": "EXISTING_PLAN_VERIFIED",
+      "decision": "no_further_experiment",
+      "tool_calls": 4,
+      "tool_names": [
+        "get_job_details",
+        "get_job_events",
+        "get_incident_history",
+        "search_mlflow_runs"
+      ],
+      "experiments_proposed": 0,
+      "experiments": null,
+      "verified_facts": 8,
+      "audit_total": null,
+      "audit_flagged": null,
+      "latency_ms": null,
+      "tokens": null
+    },
+    "v5": {
+      "version": "v5",
+      "status": "historical_user_reported_not_live",
+      "report_id": "48ad87bdb28e475296239a69",
+      "disposition": "EXISTING_PLAN_VERIFIED",
+      "decision": "no_further_experiment",
+      "tool_calls": 4,
+      "tool_names": [
+        "get_job_details",
+        "get_job_events",
+        "get_incident_history",
+        "search_mlflow_runs"
+      ],
+      "experiments_proposed": 0,
+      "experiments": null,
+      "verified_facts": 8,
+      "audit_total": 7,
+      "audit_flagged": 7,
+      "latency_ms": null,
+      "tokens": null
+    }
+  }
+}

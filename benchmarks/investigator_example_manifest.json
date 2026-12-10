@@ -1,0 +1,25 @@
+{
+  "schema_version": "investigator_incidents_v1",
+  "source": "historical_example_only_single_real_incident_not_multi_incident_validation",
+  "cases": [
+    {
+      "incident_id": "2d1887a4297618d4db9e7ae3",
+      "incident_code": "DATALOADER_SHARED_MEMORY_PRESSURE",
+      "source": "user_reported_historical_incident",
+      "report_ids": {
+        "v3": "12120340c8f34c80a27cba1d",
+        "v4": "48ad87bdb28e475296239a69"
+      },
+      "review": {
+        "status": "unreviewed",
+        "reviewer": null,
+        "evidence_refs": [],
+        "expected_disposition": null,
+        "expected_decision": null,
+        "expected_experiment_count": null,
+        "acceptable_experiments": null,
+        "notes": "Historical verified recovery exists, but an independent reviewer has not adjudicated the complete agent investigation."
+      }
+    }
+  ]
+}

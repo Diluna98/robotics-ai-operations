@@ -1,0 +1,19 @@
+# Optional, isolated single node CPU Slurm demonstration.
+# Stop the normal worker before launching one job via the Slurm queue.
+services:
+  slurm:
+    build:
+      context: .
+      dockerfile: slurm/Dockerfile
+    hostname: slurmnode
+    env_file: .env
+    environment:
+      ROBOTOPS_DB: /workspace/state/jobs.sqlite3
+      ROBOTOPS_CATALOG: /workspace/config/catalog.compose.json
+      ROBOTOPS_ARTIFACTS: /workspace/artifacts
+    volumes:
+      - robotops_state:/workspace/state
+      - robotops_artifacts:/workspace/artifacts
+      - ./fixtures:/workspace/fixtures:ro
+      - ./config:/workspace/config:ro
+    restart: 'no'

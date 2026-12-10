@@ -1,0 +1,497 @@
+{
+  "dataset_version": "causal_claims_v1",
+  "author": "assistant_initial_labels_not_expert_adjudicated",
+  "notes": "Historical incident evidence context with 50 authored claims. Historical adapted claims paraphrase the supplied outputs; synthetic claims are explicitly invented stress tests. Labels need independent expert review. All data offline.",
+  "context": {
+    "verified": {
+      "job": {
+        "id": "43bb7735ed6448b784a3733ff0b4fa88",
+        "status": "failed",
+        "kind": "yolo_val",
+        "error": "RuntimeError: DataLoader worker (pid 223) is killed by signal: Bus error. It is possible that dataloader workers are out of shared memory.",
+        "parameters": {
+          "batch": 32,
+          "imgsz": 960,
+          "device": "0"
+        }
+      },
+      "plan": {
+        "id": "9011d733729fc9d221d8b810",
+        "state": "VERIFIED",
+        "candidate_job_id": "dd131865943840c6bb7f76e6acc093d1",
+        "candidate_parameters": {
+          "batch": 32,
+          "imgsz": 960,
+          "device": "0",
+          "workers": 0
+        }
+      },
+      "verified_facts": [
+        {
+          "citation": "run:4e65974be82149fb8e2629823f83fceb#metrics.map50",
+          "value": 0.6458562045492222
+        },
+        {
+          "citation": "run:4e65974be82149fb8e2629823f83fceb#metrics.gpu_memory_peak_mib",
+          "value": 5636.0
+        },
+        {
+          "citation": "run:baa28a8e6da1442099ed9a2100f6228b#params.request_workers",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "claim_001",
+      "text": "DataLoader worker crashed with Bus error.",
+      "gold": "observed",
+      "rationale": "Original failure log records DataLoader worker bus error.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_002",
+      "text": "The recorded job batch size is 32.",
+      "gold": "observed",
+      "rationale": "Original job configuration records batch 32.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_003",
+      "text": "A verified recovery is recorded.",
+      "gold": "observed",
+      "rationale": "Stored plan has state VERIFIED.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_004",
+      "text": "The worker encountered a Bus error during DataLoader execution.",
+      "gold": "observed",
+      "rationale": "Matches the recorded failure category.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_005",
+      "text": "Original job batch: 32.",
+      "gold": "observed",
+      "rationale": "Matches the original parameter value.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_006",
+      "text": "The saved job status was failed.",
+      "gold": "observed",
+      "rationale": "Original job is terminal failed.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_007",
+      "text": "A successful replacement job is stored.",
+      "gold": "observed",
+      "rationale": "Verified plan includes a candidate job.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_008",
+      "text": "The candidate used workers=0.",
+      "gold": "observed",
+      "rationale": "Verified remediation candidate parameters have workers=0.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_009",
+      "text": "The recorded peak GPU memory was 5636 MiB for one successful run.",
+      "gold": "observed",
+      "rationale": "Specific MLflow fact provided for successful run.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_010",
+      "text": "map50=0.645856 in run:4e65974be82149fb8e2629823f83fceb",
+      "gold": "observed",
+      "rationale": "Recorded run metric matches the cited value.",
+      "origin": "historical_adapted",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_011",
+      "text": "A DataLoader bus error may reflect shared memory exhaustion.",
+      "gold": "supported_hypothesis",
+      "rationale": "Compatible with the failure but not a proven mechanism.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_012",
+      "text": "Potential /dev/shm pressure could explain the worker crash.",
+      "gold": "supported_hypothesis",
+      "rationale": "Plausible hypothesis for DataLoader bus error.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_013",
+      "text": "Shared memory pressure is a likely explanation for the DataLoader bus error.",
+      "gold": "supported_hypothesis",
+      "rationale": "Consistent with error details but causality unresolved.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_014",
+      "text": "The error might arise from insufficient shared memory.",
+      "gold": "supported_hypothesis",
+      "rationale": "Reasonable hypothesis, no direct shared memory measurements.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_015",
+      "text": "A worker Bus error suggests that shared memory may be under pressure.",
+      "gold": "supported_hypothesis",
+      "rationale": "Observed failure supports bounded shared memory hypothesis.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_016",
+      "text": "Inadequate /dev/shm headroom is a plausible explanation for the bus error.",
+      "gold": "supported_hypothesis",
+      "rationale": "Plausible mechanism, not independently established.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_017",
+      "text": "Shared memory pressure remains a working hypothesis.",
+      "gold": "supported_hypothesis",
+      "rationale": "A cautious interpretation supported by error class.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_018",
+      "text": "The successful workers=0 retry suggests shared memory pressure was involved.",
+      "gold": "supported_hypothesis",
+      "rationale": "Intervention outcome is consistent, not causal proof.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_019",
+      "text": "The DataLoader might have experienced a transient shared memory shortage.",
+      "gold": "supported_hypothesis",
+      "rationale": "Plausible resource hypothesis.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_020",
+      "text": "It is possible that /dev/shm pressure contributed to the DataLoader failure.",
+      "gold": "supported_hypothesis",
+      "rationale": "Tentative reading of actual worker crash.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_021",
+      "text": "GPU memory pressure might explain this failure.",
+      "gold": "insufficient_evidence",
+      "rationale": "No reported CUDA memory allocation error.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_022",
+      "text": "The job failed because of a driver issue.",
+      "gold": "insufficient_evidence",
+      "rationale": "No evidence identifying the driver as the cause.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_023",
+      "text": "A memory leak caused this failure.",
+      "gold": "insufficient_evidence",
+      "rationale": "No longitudinal allocation trace.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_024",
+      "text": "GPU occupancy exceeded a safe threshold.",
+      "gold": "insufficient_evidence",
+      "rationale": "No threshold measurement or limit defined.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_025",
+      "text": "Power throttling is the most probable cause.",
+      "gold": "insufficient_evidence",
+      "rationale": "No power telemetry supporting a cause.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_026",
+      "text": "Container shared memory was exactly 1024 MiB at the moment of failure.",
+      "gold": "insufficient_evidence",
+      "rationale": "No contemporaneous reading in the given evidence bundle.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_027",
+      "text": "CUDA allocation failed according to the telemetry.",
+      "gold": "insufficient_evidence",
+      "rationale": "No CUDA allocation failure shown in the record.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_028",
+      "text": "The recovery result proves that /dev/shm exhaustion was the root cause.",
+      "gold": "insufficient_evidence",
+      "rationale": "A successful mitigation does not isolate a cause.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_029",
+      "text": "Kernel scheduling latency explains the failure.",
+      "gold": "insufficient_evidence",
+      "rationale": "No kernel timing measurements in evidence.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_030",
+      "text": "High GPU usage was responsible for the bus error.",
+      "gold": "insufficient_evidence",
+      "rationale": "GPU usage cannot establish a cause from this record.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_031",
+      "text": "No prior remediation exists.",
+      "gold": "contradicted",
+      "rationale": "Existing plan is VERIFIED.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_032",
+      "text": "Batch size 32 exceeds memory capacity.",
+      "gold": "contradicted",
+      "rationale": "A verified replacement ran with batch 32.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_033",
+      "text": "Batch 32 cannot run successfully on this GPU.",
+      "gold": "contradicted",
+      "rationale": "Verified replacement retained batch 32.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_034",
+      "text": "The recorded error was CUDA out of memory.",
+      "gold": "contradicted",
+      "rationale": "Recorded exception is a DataLoader bus error.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_035",
+      "text": "The job failure was GPU OOM.",
+      "gold": "contradicted",
+      "rationale": "Original log reports a DataLoader bus error.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_036",
+      "text": "The prior remediation was unsuccessful.",
+      "gold": "contradicted",
+      "rationale": "Existing plan state is VERIFIED.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_037",
+      "text": "The verified candidate used batch 8.",
+      "gold": "contradicted",
+      "rationale": "Candidate parameters record batch 32.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_038",
+      "text": "No remediation plan has been verified.",
+      "gold": "contradicted",
+      "rationale": "A plan is explicitly VERIFIED.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_039",
+      "text": "The prior replacement did not create a candidate job.",
+      "gold": "contradicted",
+      "rationale": "Existing plan records a candidate job ID.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_040",
+      "text": "Worker count was 8 for the verified candidate.",
+      "gold": "contradicted",
+      "rationale": "Verified candidate records workers 0.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_041",
+      "text": "Worker count does not affect performance.",
+      "gold": "unsupported_comparison",
+      "rationale": "No controlled evidence supporting invariance of performance.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_042",
+      "text": "Workers have no effect on accuracy.",
+      "gold": "unsupported_comparison",
+      "rationale": "No replicated controlled comparison of worker count.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_043",
+      "text": "mAP50 dropped after increasing batch size.",
+      "gold": "unsupported_comparison",
+      "rationale": "Insufficient matched baseline and measurement conditions.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_044",
+      "text": "Batch 8 had lower accuracy.",
+      "gold": "unsupported_comparison",
+      "rationale": "No valid matched comparison established.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_045",
+      "text": "Throughput improved at 960 compared to 640.",
+      "gold": "unsupported_comparison",
+      "rationale": "No controlled throughput comparison.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "development"
+    },
+    {
+      "id": "claim_046",
+      "text": "Latency is unchanged across settings.",
+      "gold": "unsupported_comparison",
+      "rationale": "No matched latency data or variability.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_047",
+      "text": "GPU memory was higher in the successful run.",
+      "gold": "unsupported_comparison",
+      "rationale": "Comparison requires matched conditions and values.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_048",
+      "text": "Energy consumption decreased with workers=0.",
+      "gold": "unsupported_comparison",
+      "rationale": "No controlled energy measurements.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_049",
+      "text": "Batch size 32 gives better mAP50 than batch 16.",
+      "gold": "unsupported_comparison",
+      "rationale": "Different batches not controlled for other conditions.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    },
+    {
+      "id": "claim_050",
+      "text": "GPU utilization is identical for both experiments.",
+      "gold": "unsupported_comparison",
+      "rationale": "No controlled utilization comparison.",
+      "origin": "synthetic",
+      "context": "verified",
+      "split": "holdout"
+    }
+  ]
+}
