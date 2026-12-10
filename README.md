@@ -15,6 +15,17 @@ experiment tracking, incident diagnosis and operator approved recovery.
 
 https://github.com/user-attachments/assets/4b2acbf8-e311-49f5-8563-3f4614cb5f49
 
+## Optional LLM, Slurm and kernel experiments
+
+A local Ollama investigator or the existing Research Assistant GPU agent can review a recorded incident and advise one of the
+existing constrained remediations. Proposed actions still require a distinct
+operator key before the normal worker runs a replacement. An optional single
+node CPU Slurm container demonstrates an actual batch launcher. A separate
+Triton fused operator demonstration checks correctness and measures latency,
+including a regression comparator. These are experimental and are not an
+unattended infrastructure agent, a GPU Slurm cluster or a validated kernel
+speedup. [Setup and test guide](README_AGENT_SLURM_KERNEL.md). [Reuse your GPU agent](README_REUSE_GPU_AGENT.md).
+
 ## What is implemented
 
 | Capability | Current implementation |
