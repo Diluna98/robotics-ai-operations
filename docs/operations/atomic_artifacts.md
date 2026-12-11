@@ -100,3 +100,4 @@ If the probe fails, its `finally` clause attempts to restart the regular worker.
 * Exactly once side effects, arbitrary worker disk corruption, cross node recovery and tracking server consistency under multiple concurrent exporters are out of scope.
 
 To roll back application images, first stop the worker and tracker, restore the previous source files and rebuild both images. Do not mix the old exporter with jobs using the new `artifact_dir` pointer: the old exporter will read the optional legacy copies and cannot reliably discover the committed attempt if that copy is missing. Do not delete the data volumes. Reconfirm a completed job and a tracker run after rollback.
+

@@ -87,3 +87,4 @@ For immediate verification without any network use the **one historical observat
 ## Interpretation and limitations
 
 Measured fields include available tool call counts, number of proposed experiments, explicit decision, report status, audit flags, wall clock elapsed duration on new live calls, and verified citation count. The current API does not expose model token usage, so that value is null. A tool call count alone cannot show successful tool execution. Audit flag counts are not hallucination rates. The v5 LLM output is inherited from v4, so it is not an independent LLM sample. Real incident category diversity and independent references determine whether results are suitable for publication. For meaningful comparisons, pin model revisions, prompts and evidence snapshots, randomize replay order, repeat runs and report incident counts with confidence intervals.
+

@@ -67,3 +67,4 @@ Local endpoints are `http://127.0.0.1:8000/docs` and `http://127.0.0.1:5000`. Re
 Job, incident, and remediation records live in Docker state volumes. The MLflow exporter reads committed artifacts. Stop or recreate services without `down -v`. Before significant deployment changes, verify the job queue is idle and use SQLite's online backup API to preserve persistent databases. A worker restart may cause at least once job reexecution; existing successful result references remain fenced to their owning attempt.
 
 See [architecture](architecture.md), [acceptance](acceptance.md), and the [real incident case study](case_studies/shared_memory_recovery.md).
+

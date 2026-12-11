@@ -103,3 +103,4 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/v1/remediations/$($pl
 The remediation ledger and job queue are two separate SQLite databases, so cross database updates are not atomic. An idempotency key limits duplicate candidate submission across retries. The existing worker retains at least once execution semantics. Model and dataset IDs are validated but input asset hashes are not yet pinned. This is a local single operator design, not multi tenant authorization.
 
 To roll back, restore the previous `api.py`, rebuild only `api`, and keep all named volumes and original job history. Never use `docker compose down -v` to roll back.
+

@@ -66,3 +66,4 @@ This audits the *existing* grounded report. It does not contact the LLM, execute
 ## Limits
 
 The auditor remains a limited deterministic checker of specific claim forms. It cannot certify arbitrary causal inference, and the 25 new holdout examples do not establish generalization. The new run status evidence is benchmark reconstruction only. Future improvement should use source provenance, expert adjudication, diverse incidents, and predeclared evaluation methodology.
+

@@ -36,7 +36,7 @@ $active | Select-Object id, status
 if ($active.Count -ne 0) { throw 'Queue is not idle. Do not deploy.' }
 ```
 
-You already created a SQLite backup in the previous step. If it is missing, follow your previously tested SQLite backup procedure in `README_CONTROLLED_REMEDIATION.md`. Do not copy a live SQLite database using a raw filesystem copy, and never run `docker compose down -v`.
+You already created a SQLite backup in the previous step. If it is missing, follow your previously tested SQLite backup procedure in `docs/operations/controlled_remediation.md`. Do not copy a live SQLite database using a raw filesystem copy, and never run `docker compose down -v`.
 
 Keep the `compose.shmtest.yaml` override from your successful 2 GiB test if it is still active. The following commands include that override when it exists:
 
@@ -118,3 +118,4 @@ If deployment fails, return the five modified source files to their earlier vers
 * The new mitigation (`workers=0`) can reduce parallel data loading performance. It may help shared memory contention; it is not guaranteed to fix every bus error.
 * Docker `shm_size` is intentionally an operator managed deployment configuration, not an action the API can apply.
 * Reproducible causal conclusions require repeated trials with comparable job parameters, GPU contention, and shared memory limits.
+

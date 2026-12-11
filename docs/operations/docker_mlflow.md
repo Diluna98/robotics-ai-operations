@@ -107,3 +107,4 @@ Windows CUDA visibility in the host virtual environment is not enough. For GPU c
 ## Scope
 
 This adds local deployment and asynchronous MLflow tracking to the current single-host prototype. It is not a distributed cluster or a production multi-tenant system. SQLite is intentionally shared between Docker services through one local named volume, not over a network mount. Export is at least once during crashes and metrics may duplicate on interrupted retries; MLflow runs are deduplicated by saved run ID and job tag. Only one exporter instance per database is supported.
+

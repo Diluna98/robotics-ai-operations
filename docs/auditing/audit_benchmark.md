@@ -16,3 +16,4 @@ The offline commands do not call Ollama, Docker, the Operations API or MLflow an
 The version comparison reproduces observed prior reports with missing timing/token fields explicitly null. To make new latency measurements, follow the opt in live capture instructions in `benchmarks/README.md`.
 
 **Research limitation:** The initial corpus is a functional regression fixture. Independent annotation, more incidents, calibrated inter reviewer agreement, and frozen evidence are required before treating the metrics as meaningful diagnostic accuracy.
+

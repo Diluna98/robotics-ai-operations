@@ -43,3 +43,4 @@ Get-Content evaluation_results\causal_v52_frozen\summary.json
 The benchmark does not contact the LLM, MLflow or the GPU. Its reference scores and prediction CSVs are included in the patch ZIP for auditability. The two versions were evaluated against the same frozen corpus, with the same labels and contexts.
 
 To recheck an existing grounded report with the new deterministic auditor, rebuild and recreate only the Operations API using the same Docker Compose configuration previously used for deployment, then call the original `POST /v1/agentic-grounding/{report_id}/audit` endpoint. Reaudit does not submit GPU workloads.
+

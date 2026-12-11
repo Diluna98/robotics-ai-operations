@@ -67,3 +67,4 @@ If the probe exits with a code other than `83`, review its logs. If it never rea
 ## Engineering evidence
 
 Keep the final job ID, event history, first attempt marker, successful second attempt result, model and container versions, and MLflow run. This demonstrates at least once execution, fenced result publication, and recovery from interruption during an actual GPU workload. These should be distinguished from image level checkpointing and distributed recovery, which this test does not implement.
+

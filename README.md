@@ -394,3 +394,4 @@ Verify recovery
 ```
 
 The GPU Agent extends this workflow by adding evidence based local LLM reasoning while keeping execution under explicit system and operator control.
+

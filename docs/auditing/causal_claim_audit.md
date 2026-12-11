@@ -75,3 +75,4 @@ docker compose @compose up -d --no-deps --force-recreate api
 
 This update changes only the Operations API. Do not reinstall the Research
 Assistant, restart the GPU bridge, or alter any `.env` value for this audit.
+

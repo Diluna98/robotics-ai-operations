@@ -47,3 +47,4 @@ A stronger follow up experiment would compare a small factorial set of shared me
 ## Privacy and reproducibility
 
 This repository contains source code and tests, not the live SQLite databases, API or operator secrets, model weights, data archives, or internal worker logs. The recorded job and remediation IDs are identifiers, not downloadable incident artifacts. The reproducible automated tests inject representative error strings into isolated fixtures, which must not be confused with recreating the original physical resource failure.
+
