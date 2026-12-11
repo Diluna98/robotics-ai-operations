@@ -1,187 +1,396 @@
 # Robotics AI Operations Platform
 
-[![Python tests](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/test.yml/badge.svg)](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/test.yml)
-[![Docker CPU integration](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/docker-integration.yml/badge.svg)](https://github.com/Diluna98/robotics-ai-operations/actions/workflows/docker-integration.yml)
+A local platform for running robotics and AI workloads on a GPU, detecting failures, investigating what happened, and recovering from failures in a controlled way.
 
-An operator supervised, single host platform for running robotics perception evaluations on a GPU, observing failures, and verifying controlled recovery. It combines a FastAPI control plane, a persistent SQLite queue, an independent Docker GPU worker, attempt scoped artifacts, MLflow tracking, incident diagnosis, and approval gated remediation.
+The platform combines GPU workload execution, monitoring, failure detection, experiment tracking, an optional local LLM investigator, and operator controlled recovery.
 
-**Project status:** Working engineering prototype validated on a Windows 11 workstation with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU.
+The current prototype was tested on Windows 11 with Docker Desktop, WSL 2, and an NVIDIA RTX 4050 Laptop GPU.
 
-**December 2026 validation:** One historical DataLoader failure and recovery, two isolated laboratory failure injections, and a fresh v3 versus v4 decision comparison on the historical incident. These results validate selected engineering behavior, not general agent accuracy. [Read the final report](docs/final_engineering_validation_2026_12_10.md).
 ## Visual walkthrough
 
-This updated animation follows the current platform, from a registered evaluation job through incident detection, evidence retrieval, claim auditing and optional operator approved recovery.
+### Part 1: Core Robotics AI Operations Platform
 
-<img src="docs/media/agentic_walkthrough.gif" alt="Animated six stage workflow: submit, execute, detect, investigate, audit, and operator controlled recovery" width="900">
+Part 1 shows the main recovery workflow.
 
-Part 1: shows the core Robotics AI Operations workflow, where the system detects a failed AI workload, analyzes the incident, selects a recovery action, and verifies whether the workload recovers successfully.
+A workload is submitted and executed on the GPU. If the workload fails, the platform detects the incident, analyzes the recorded evidence, proposes a recovery action, and verifies whether the replacement workload succeeds.
 
 https://github.com/user-attachments/assets/0f337225-ef4d-46d0-bf50-f89760719556
 
-Part 2: shows the GPU Agent extension, where a local LLM investigates failures using system evidence and previous experiment results, forms grounded hypotheses, and recommends the next action without directly bypassing the platform’s execution controls.
+### Part 2: GPU Agent Extension
+
+Part 2 adds a local LLM based GPU investigation agent.
+
+The agent reads system evidence and previous experiment results, investigates possible causes of the failure, forms evidence based hypotheses, and recommends what should happen next.
+
+The agent cannot directly modify or rerun workloads. Recovery still requires the normal platform controls and operator approval.
 
 https://github.com/user-attachments/assets/db0fc2af-6445-4def-9f2c-adb7b3769292
 
-**What the steps mean:** The FastAPI API submits a registered workload to SQLite. The Docker worker runs it and commits its result. The supervisor records supported incident classifications. A local Research Assistant bridge can invoke the v3 investigator with bounded evidence tools or the v4 grounded investigator. The v5.2 auditor checks a saved v4 report for questionable claims. Only a separate, explicit operator approval can submit a constrained replacement job.
+## How the platform works
 
-The investigator and auditor are advisory. A decision of `no_further_experiment` does not create a replacement job. The audit is not another LLM inference and does not establish causal truth.
+The workflow is:
 
-The [original architecture animation](docs/media/architecture.gif) and [recorded recovery demonstration](docs/media/recovery_demo.mp4) cover the earlier queue, worker and operator approval workflow. They do not demonstrate the later Research Assistant bridge or causal audit.
+1. A user submits an AI workload through the API.
 
-For technical details, see the [evidence investigator](README_EVIDENCE_AGENT_V3.md), [grounded investigator](README_GROUNDED_AGENT_V4.md), [causal claim audit](README_CAUSAL_CLAIM_AUDIT.md) and [final engineering validation](docs/final_engineering_validation_2026_12_10.md).
+2. A Docker worker executes the workload on CPU or GPU.
 
-## Optional agent, Slurm and kernel experiments
+3. The platform records logs, results, GPU telemetry, and experiment information.
 
-The optional local Ollama investigator and Research Assistant bridge support bounded v3 diagnostic evidence retrieval and v4 citation grounded investigation. The v5.2 deterministic audit examines stored explanations without making another model call or executing a proposed action. An independent operator must explicitly approve any eligible remediation before the normal worker runs it.
+4. If the workload fails, the supervisor creates an incident.
 
-A separate single node CPU Slurm example and a Triton fused operator demonstration remain experiments, not production GPU cluster scheduling or a demonstrated kernel speedup. See the [experiment guide](README_AGENT_SLURM_KERNEL.md) and [Research Assistant integration](README_REUSE_GPU_AGENT.md).
+5. The GPU Agent can investigate the incident using recorded evidence.
 
-## What is implemented
+6. The system can propose a safe recovery configuration.
 
-| Capability | Current implementation |
+7. An operator decides whether the recovery should be executed.
+
+8. A new workload is submitted with the approved configuration.
+
+9. The platform verifies whether the recovery succeeded.
+
+## Main components
+
+| Component | Purpose |
 | --- | --- |
-| Job API | Authenticated submissions and status queries; registered dataset and model IDs; optional idempotency |
-| Execution | Independent worker for dataset audits or Ultralytics YOLO detection validation; CUDA capable container option |
-| Durability | Persistent SQLite job states, attempt counts, worker leases, heartbeats, and bounded recovery |
-| Artifacts | Isolated attempt directories and a committed result pointer; unsuccessful attempts cannot publish a successful result |
-| Observability | Job events, whole device GPU telemetry, MLflow export, and a periodic Operations Supervisor |
-| Diagnosis | Conservative rule based classification of recorded failures, including CUDA memory and PyTorch DataLoader bus errors |
-| Remediation | A proposed replacement job with reduced batch size or `workers=0`, requiring a distinct operator credential and explicit acknowledgement |
-| Verification | Replacement job metrics and committed artifact provenance checks; original failed job retained |
-| Testing | Python unit and integration tests plus GitHub Actions on Ubuntu and Windows; live GPU validation performed on one workstation |
-| Agentic investigation | v3 bounded diagnostic tools, v4 citation grounded reports, and prior remediation awareness via the local Research Assistant bridge |
-| Causal auditing | v5.2 deterministic advisory audit of report claims and unsupported comparisons |
-| Evaluation | Multi incident capture and scoring harness; one historical GPU incident plus two isolated laboratory failure categories validated |
+| FastAPI | Receives jobs and exposes platform operations |
+| SQLite | Stores jobs, incidents, events, and reports |
+| Docker Worker | Executes workloads independently |
+| MLflow | Stores experiment results and metrics |
+| Operations Supervisor | Detects and classifies supported failures |
+| GPU Agent | Investigates failures using a local LLM |
+| Audit Layer | Checks whether investigation claims are supported by evidence |
+| Operator Approval | Controls whether a recovery job can actually run |
 
 ## System architecture
 
 ```mermaid
 flowchart TB
-    Client["Researcher or operator"]
-    subgraph Control["Authenticated control plane and persistent state"]
-        API["FastAPI control plane"]
-        Jobs[("SQLite jobs and events")]
-        Incidents[("Incident ledger")]
-        Reports[("Investigation reports and remediation plans")]
-        Audit["v5.2 causal claim audit"]
-    end
-    subgraph Execution["Evaluation and observability"]
-        Worker["Independent Docker CPU or CUDA worker"]
-        Artifacts[("Committed attempt artifacts and GPU telemetry")]
-        Supervisor["Operations Supervisor"]
-        Exporter["MLflow exporter"]
-        MLflow[("MLflow server")]
-    end
-    subgraph Investigation["Local advisory investigator"]
-        Bridge["Research Assistant bridge: v3 evidence tools or v4 grounding"]
-        Ollama["Local Ollama model"]
-    end
 
-    Client -->|Submit or inspect| API
-    API <--> Jobs
-    Worker <--> Jobs
-    Worker --> Artifacts
-    Supervisor -->|Read job evidence| Jobs
-    Supervisor -->|Record classification| Incidents
-    API <--> Incidents
-    API <--> Reports
-    Exporter -->|Read terminal jobs| Jobs
-    Exporter -->|Read committed data| Artifacts
-    Exporter --> MLflow
-    API -->|Request investigation| Bridge
-    Bridge --> Ollama
-    Bridge -->|Bounded read tools| API
-    Bridge -->|Read historical run evidence| MLflow
-    Bridge -->|Return report and citations| API
-    API -->|Audit saved v4 report| Audit
-    Audit -->|Advisory claim classifications| API
-    Client -->|Separate operator approval| API
-    API -->|Only approved candidate jobs| Jobs
+    User["Researcher or Operator"]
+
+    API["FastAPI API"]
+    DB["SQLite"]
+    Worker["Docker Worker"]
+    GPU["GPU Workload"]
+    Supervisor["Operations Supervisor"]
+    MLflow["MLflow"]
+    Agent["Local GPU Agent"]
+    Audit["Claim Audit"]
+    Approval["Operator Approval"]
+
+    User --> API
+    API --> DB
+
+    DB --> Worker
+    Worker --> GPU
+    Worker --> DB
+    Worker --> MLflow
+
+    Supervisor --> DB
+
+    API --> Agent
+    Agent --> API
+    Agent --> MLflow
+
+    Agent --> Audit
+
+    User --> Approval
+    Approval --> API
 ```
 
-**Execution boundary:** The API persists jobs but never performs model evaluation. The independent worker uses renewable leases and publishes one authoritative committed result. The MLflow exporter observes completed jobs, while the supervisor reads job evidence and writes a separate incident record.
+The worker performs the actual workload execution.
 
-**Reasoning boundary:** The v3 and v4 investigators are alternative calls through the local Research Assistant bridge and Ollama. Their diagnostic tools read the Operations API and MLflow. The v4 path checks evidence citations and experimental consistency. The v5.2 audit is a deterministic check on stored claims, not an independent LLM or a substitute for expert review.
+The GPU Agent only investigates and recommends actions.
 
-**Authority boundary:** Neither the model nor the auditor can approve an intervention. Constrained replacement jobs require a separate operator credential and explicit acknowledgement. Verification checks candidate results and artifact provenance, not whether the suspected root cause has been proven.
+The operator remains responsible for approving recovery actions.
 
-The current engineering evidence covers one historical DataLoader recovery, two isolated laboratory failures, and a v3 versus v4 comparison on the historical case. It does not establish general investigator reliability, workload specific GPU energy gains or production readiness. See [architecture details](docs/architecture.md) and the [final validation report](docs/final_engineering_validation_2026_12_10.md).
+## GPU Agent versions
 
-## Verified operational case
+The repository contains several stages of the GPU investigation system.
 
-A real Docker YOLO validation with image size 960 and batch size 32 failed with a PyTorch DataLoader bus error while a separate process reserved GPU memory. The original worker container had a 1 GiB shared memory limit. A subsequent run with a 2 GiB limit succeeded. The incident supervisor classified the original error as `DATALOADER_SHARED_MEMORY_PRESSURE` and a remediation proposal changed only the DataLoader setting to `workers=0`. After explicit approval, the replacement evaluation succeeded and the plan reached `VERIFIED`.
+### v3
 
-**Interpretation:** The system verified a successful recovery execution with matching output provenance. The error indicates possible shared memory pressure; the experiments do **not** isolate the root cause or prove that either intervention independently caused recovery. They do not prove a throughput or accuracy improvement. The COCO128 sample is an integration workload, not an independent model benchmark.
+v3 retrieves bounded diagnostic evidence from the Operations API and MLflow.
 
-[Read the incident case study](docs/case_studies/shared_memory_recovery.md).
+### v4
+
+v4 improves grounding by checking evidence citations and experimental consistency before producing its investigation report.
+
+### v5.2
+
+v5.2 is not another LLM agent.
+
+It is a deterministic audit that checks whether claims in a saved investigation report are properly supported by the available evidence.
+
+These versions describe the evolution of the investigation component, not versions of the entire Robotics AI Operations Platform.
+
+## Example failure and recovery
+
+One tested GPU workload used YOLO validation with:
+
+```text
+image size: 960
+batch size: 32
+```
+
+The workload failed with a PyTorch DataLoader bus error.
+
+The platform recorded the incident and classified it as possible shared memory pressure.
+
+A recovery configuration using:
+
+```text
+workers = 0
+```
+
+was proposed.
+
+After operator approval, a replacement workload was executed successfully.
+
+The platform verified that the replacement job completed and produced valid output artifacts.
+
+This demonstrates controlled recovery.
+
+It does not prove that the proposed change was the only cause of the recovery.
+
+## What is currently implemented
+
+The prototype currently supports:
+
+1. Authenticated workload submission.
+
+2. Persistent job tracking using SQLite.
+
+3. Independent Docker based workload execution.
+
+4. CPU and CUDA workload support.
+
+5. GPU telemetry collection.
+
+6. MLflow experiment tracking.
+
+7. Failure detection and incident recording.
+
+8. Controlled remediation proposals.
+
+9. Operator approved recovery jobs.
+
+10. Recovery verification.
+
+11. Local LLM based GPU investigation.
+
+12. Evidence grounded investigation reports.
+
+13. Deterministic claim auditing.
+
+14. Automated Python tests and GitHub Actions.
 
 ## Local development
 
-Requires Python 3.11 or newer. From PowerShell:
+Requirements:
+
+```text
+Python 3.11 or newer
+```
+
+Clone the repository:
 
 ```powershell
 git clone https://github.com/Diluna98/robotics-ai-operations.git
 cd robotics-ai-operations
+```
+
+Create the Python environment:
+
+```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[test]"
+```
+
+Run the tests:
+
+```powershell
 python -m pytest -q
+```
+
+Run the local demo:
+
+```powershell
 python -m robotics_ai_ops.demo
 ```
 
-The demo validates API, persistent queue, and worker integration using local fixtures. It does not benchmark GPU inference.
+The demo tests the API, job queue, and worker integration.
+
+It is not a GPU performance benchmark.
 
 ## Docker deployment
 
-**CPU integration stack:** copy the example environment file, replace the example credentials with unique random secrets, and start the API, worker, MLflow server, and exporter:
+Copy the environment file:
 
 ```powershell
 Copy-Item .env.example .env
-# Edit .env and replace BOTH example keys with different random secrets.
+```
+
+Edit `.env` and replace the example API keys with your own values.
+
+Start the platform:
+
+```powershell
 docker compose -f compose.integration.yaml up -d --build
 ```
 
-Open the API documentation at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) and MLflow at [http://127.0.0.1:5000](http://127.0.0.1:5000). These ports are intentionally bound to localhost. Do not expose this deployment to an untrusted network.
+API documentation:
 
-**GPU integration stack:** prerequisites are Docker Desktop GPU passthrough, a trusted local `yolo11n.pt` file at the project root, and a local `datasets/coco128` directory containing images and `data.yaml`. These assets are not included in Git. Review their licenses and provenance; do not download or execute untrusted model weights. Then:
+```text
+http://127.0.0.1:8000/docs
+```
+
+MLflow:
+
+```text
+http://127.0.0.1:5000
+```
+
+## GPU workload
+
+For GPU testing, the local machine must have Docker GPU support configured.
+
+The project also expects local model and dataset files such as:
+
+```text
+yolo11n.pt
+datasets/coco128
+```
+
+Prepare the GPU assets:
 
 ```powershell
 python .\scripts\prepare_gpu_assets.py
-$compose = @("-f", "compose.integration.yaml", "-f", "compose.gpu.yaml", "-f", "compose.ops.yaml")
-docker compose @compose config --quiet
-docker compose @compose up -d --build
-$env:ROBOTOPS_API_KEY = ((Get-Content .env | Where-Object { $_ -like 'ROBOTOPS_API_KEY=*' }) -split '=', 2)[1]
-python -m robotics_ai_ops.client submit --dataset coco128 --kind yolo_val --model yolo11n --device 0
 ```
 
-To test the larger shared memory configuration used in the case study, add `-f compose.shmtest.yaml` to the Compose files before creating the worker. The default GPU overlay requests 1 GiB of shared memory; the optional override requests 2 GiB. Observe system RAM pressure and keep this experiment local. Use `docker compose @compose ps` and the client `status` command to inspect progress. Do not create a second worker by launching the base and GPU stacks independently against the same queue.
+Start the GPU configuration:
 
-[Current integration runbook](docs/INTEGRATION.md) · [GPU worker notes](README_GPU_WORKER.md) · [Security boundaries](SECURITY.md)
+```powershell
+$compose = @(
+    "-f", "compose.integration.yaml",
+    "-f", "compose.gpu.yaml",
+    "-f", "compose.ops.yaml"
+)
 
-## Incident handling and operator approval
+docker compose @compose up -d --build
+```
 
-1. The supervisor scans recorded jobs and writes a classified incident when supported by the evidence.
-2. An authenticated operator requests a remediation proposal; this does not execute anything.
-3. The proposal states the original parameters and an eligible, constrained change.
-4. A separate operator credential and `{"acknowledge":true}` are required to submit a distinct replacement job.
-5. The verification endpoint checks metrics and the committed artifact pointer, and records `VERIFIED` or a non successful state.
+Submit a YOLO validation workload:
 
-See [shared memory remediation details](README_SHARED_MEMORY_REMEDIATION.md) and [CUDA memory remediation details](README_CONTROLLED_REMEDIATION.md). Configuration requires `ROBOTOPS_API_KEY` and a different `ROBOTOPS_OPERATOR_KEY`. The latter is necessary for approval, not for read only diagnosis.
+```powershell
+$env:ROBOTOPS_API_KEY = ((Get-Content .env | Where-Object { $_ -like 'ROBOTOPS_API_KEY=*' }) -split '=', 2)[1]
 
-## Tests, scope, and limitations
+python -m robotics_ai_ops.client submit `
+    --dataset coco128 `
+    --kind yolo_val `
+    --model yolo11n `
+    --device 0
+```
 
-Run `python -m pytest -q` locally or review the [GitHub Actions runs](https://github.com/Diluna98/robotics-ai-operations/actions). CI tests application logic on Windows and Ubuntu. A separate CPU Docker integration workflow starts the API, worker, SQLite and MLflow services, submits a real fixture audit, and verifies the tracked result. Neither workflow provides an NVIDIA GPU or reproduces the recorded live incident. Published GPU metrics are from a single development workstation. See [CI validation details](docs/ci.md).
+## Safety and execution control
 
-This prototype uses one shared host and SQLite. There are no multi tenant identities, GPU admission controls, hard job execution limits, automatic Docker configuration changes, validated cross host scheduling, or learned / Active Inference remediation policies. GPU telemetry represents **whole device samples**, not isolated job energy or utilization. MLflow and the API are not ready for public network exposure. No independent laboratory adoption or full robotics data pilot is claimed.
+The GPU Agent is advisory.
 
-[Acceptance evidence and remaining gates](docs/acceptance.md) · [Lab pilot protocol](docs/pilot_protocol.md)
+It can inspect evidence, analyze failures, and recommend actions.
 
-## Roadmap
+It cannot independently approve or execute a recovery.
 
-Improve reproducible asset and environment provenance, retention and backup procedures, Windows and Linux test parity, resource isolation, workload level tracing, and controlled field validation. Once reliable baselines are established, evaluate resource aware remediation decisions against simple rules using recovery success, latency, memory pressure, and operator intervention cost. Potential research connections to bounded rationality and Active Inference remain future work, not implemented capabilities.
+Recovery requires a separate operator approval step.
 
-## Repository contents
+This keeps reasoning and execution separated.
 
-`src/robotics_ai_ops/` contains the integrated application. `tests/` contains automated tests. `config/` contains trusted catalog examples. `scripts/` contains local deployment and recovery probes. `docs/` contains current architecture, acceptance, and case study material. Root `README_*.md` files retain incremental implementation notes; their ZIP installation instructions are historical and are not necessary for a fresh clone.
+## Current limitations
 
-Model weights, datasets, local credentials, runtime databases, telemetry, and historical development ZIP bundles are deliberately excluded from version control.
+This is an engineering prototype.
+
+It currently runs on a single host and uses SQLite.
+
+It does not yet provide production scale GPU scheduling, multi host execution, multi user isolation, automatic infrastructure modification, or production level cluster management.
+
+GPU telemetry currently represents the whole GPU device rather than energy consumption from an individual workload.
+
+The current validation demonstrates the platform architecture and controlled recovery workflow. It does not claim general GPU failure diagnosis reliability or production readiness.
+
+## Future direction
+
+Future work includes:
+
+resource aware workload management,
+
+better workload level GPU tracing,
+
+stronger resource isolation,
+
+more failure scenarios,
+
+larger robotics workloads,
+
+controlled field testing,
+
+and intelligent resource allocation.
+
+A future research direction is to study whether resource aware recovery decisions can be improved using bounded rationality, resource rationality, or Active Inference.
+
+## Repository structure
+
+```text
+src/robotics_ai_ops/
+```
+
+Main platform implementation.
+
+```text
+tests/
+```
+
+Automated tests.
+
+```text
+config/
+```
+
+Configuration examples.
+
+```text
+scripts/
+```
+
+Deployment, testing, and recovery utilities.
+
+```text
+docs/
+```
+
+Architecture documentation, validation reports, case studies, and experiment notes.
+
+## Project goal
+
+The goal of this project is not simply to report GPU failures.
+
+The platform demonstrates a complete AI operations workflow:
+
+```text
+Run workload
+      ↓
+Monitor
+      ↓
+Detect failure
+      ↓
+Investigate
+      ↓
+Recommend recovery
+      ↓
+Operator approval
+      ↓
+Run replacement
+      ↓
+Verify recovery
+```
+
+The GPU Agent extends this workflow by adding evidence based local LLM reasoning while keeping execution under explicit system and operator control.
