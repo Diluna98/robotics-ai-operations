@@ -91,3 +91,4 @@ workstation. A single completed trial does not establish a causal root cause.
 No Slurm execution or automatic Docker configuration mutation is provided by
 this update. Historical plan statuses reflect the stored record and are not
 independently reverified here.
+

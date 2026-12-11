@@ -61,3 +61,4 @@ The capture only connects to a loopback Operations API, does not transmit the AP
 4. A correctly labeled claim may be semantically complex; lexical rules alone may miss or misclassify it. Use expert labels for precision and recall claims.
 5. Counting tools and elapsed wall clock time does not measure total GPU energy, inference tokens or investigator accuracy.
 6. No unapproved remedial jobs are launched by these benchmark commands; do not extend their privileges to approval endpoints.
+

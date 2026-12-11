@@ -42,3 +42,4 @@ The local script submits a new job. Do not run it against a shared laboratory da
 GPU validation requires a trusted local dataset and model, a GPU equipped host, CUDA enabled PyTorch inside the worker, and the controlled `compose.gpu.yaml` overlay. Tests should verify GPU visibility, actual model execution, artifact publication, and incident behavior on a dedicated machine. Do not advertise CUDA acceptance based on the Ubuntu hosted CPU workflow.
 
 A future dedicated runner can perform GPU acceptance with explicit safeguards for workload isolation, credentials, data licensing, disk usage, job timeouts, and hardware availability. Do not attach this workflow to a shared research GPU without an isolation plan.
+

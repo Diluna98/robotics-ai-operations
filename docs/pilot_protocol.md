@@ -33,3 +33,4 @@ Evaluate the cone or drill detector trained from TurtleBot4 camera recordings on
 * Deployment runbook and operational limitations, reviewed by a collaborator.
 
 Do not claim production reliability, field adoption, a validated GPU performance improvement, or AMD ROCm experience until verified in the corresponding environment.
+

@@ -2,7 +2,7 @@
 
 ## Existing Research Assistant GPU agent integration
 
-The preferred incident investigation provider reuses `research-assistant` through a local authenticated bridge. See [README_REUSE_GPU_AGENT.md](README_REUSE_GPU_AGENT.md) for two-repository setup, credentials, Docker connectivity tests, and existing-incident acceptance. If `ROBOTOPS_AGENT_BRIDGE_URL` is set, the API uses that bridge instead of direct Ollama inference. The bridge can request read-only GPU telemetry or process information, but all candidate changes still pass the existing deterministic policy and operator approval.
+The preferred incident investigation provider reuses `research-assistant` through a local authenticated bridge. See [docs/agent/reuse_gpu_agent.md](docs/agent/reuse_gpu_agent.md) for two-repository setup, credentials, Docker connectivity tests, and existing-incident acceptance. If `ROBOTOPS_AGENT_BRIDGE_URL` is set, the API uses that bridge instead of direct Ollama inference. The bridge can request read-only GPU telemetry or process information, but all candidate changes still pass the existing deterministic policy and operator approval.
 
 ---
 
@@ -43,7 +43,7 @@ $investigation | Select-Object id, recommendation, disposition, plan_id, rationa
 
 The recorded incident above already has a `VERIFIED` remediation. For that incident, a valid recommendation returns `EXISTING_PLAN_VERIFIED`, **not** a fresh approval. To demonstrate a new complete approval cycle, use a *new* real eligible failure and check the proposed parameters before approval. An LLM mismatch returns `REJECTED_POLICY_MISMATCH`. `investigate_only` returns `NO_ACTION`. Neither submits a job.
 
-For a **new** proposed plan, use your existing operator approval endpoint, then poll candidate status and run verification. The existing `README_SHARED_MEMORY_REMEDIATION.md` documents that procedure. The LLM recommendation is not proof of root cause and does not change the allowed remediation set.
+For a **new** proposed plan, use your existing operator approval endpoint, then poll candidate status and run verification. The existing `docs/operations/shared_memory_remediation.md` documents that procedure. The LLM recommendation is not proof of root cause and does not change the allowed remediation set.
 
 ## 2. Optional single node CPU Slurm launcher
 
@@ -114,3 +114,4 @@ Both files must be valid JSON benchmark reports produced by `bench`. The check r
 ## Tests and scope
 
 Run `python -m pytest -q` for deterministic LLM policy, API, Slurm submission validation, GPU report comparison and existing application tests. All these tests run without Ollama, Docker, Slurm, or CUDA, using fakes where necessary. Live Ollama execution, actual Slurm scheduling and the Triton GPU kernel require the user to run their respective acceptance commands on the supported workstation. Preserve `.env` outside Git and keep the API localhost only.
+

@@ -102,3 +102,4 @@ Do **not** claim a validated autonomous incident diagnosis system across real fa
 ### 9. Suggested portfolio description
 
 > Developed an authenticated GPU workload operations platform with a durable job queue, Docker GPU workers, MLflow tracking, deterministic incident detection, controlled operator approved remediation, and a local LLM investigator with evidence grounding and causal claim auditing. Verified one historical DataLoader failure and recovery, reproduced two additional isolated laboratory failure categories, and observed that the grounded investigator avoided unnecessary experiment proposals in the historical recovery case. Reported evaluation limits and maintained explicit separation between verified observations, hypotheses and causal conclusions.
+

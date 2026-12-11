@@ -42,3 +42,4 @@ A fresh investigation on the historical DataLoader incident found that v3 propos
 The v5.2 benchmark reported 86.67 percent classification accuracy on 30 provisionally annotated claims. It is not the accuracy of the entire GPU investigator. The agentic investigator has not been evaluated across all three failure categories and general reliability remains unproven.
 
 See the [final engineering validation report](final_engineering_validation_2026_12_10.md), which distinguishes logged workstation outputs from independent verification and excludes private raw artifacts.
+

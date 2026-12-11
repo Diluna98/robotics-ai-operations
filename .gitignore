@@ -46,3 +46,5 @@ yolo*.pt
 .idea/
 .DS_Store
 Thumbs.db
+
+evaluation_results/

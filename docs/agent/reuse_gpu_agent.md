@@ -61,3 +61,4 @@ The example incident was previously verified; if the same state is still present
 **Security:** A bridge token is different from the API and operator keys. Keep tokens out of Git and logs. Neither the bridge nor the model receives the operator key. No shell, Docker configuration, arbitrary job arguments, or code execution is exposed by this integration. The host bridge is intentionally limited to a trusted local network.
 
 **Resource note:** Running Qwen3 on the same 6 GiB GPU while a YOLO workload is active may cause contention. Schedule incident analysis after a failure or use a separate compute device. Live Ollama response, Docker networking, GPU telemetry, and approved recovery require workstation acceptance testing.
+

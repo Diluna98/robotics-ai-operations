@@ -11,3 +11,4 @@ This version is suitable for local development and a controlled private lab pilo
 * No per user access controls, upload scanning, request rate limiting, GPU capacity reservations, or hard execution time limits exist yet.
 
 Before a broader lab deployment, add TLS through a reverse proxy, authentication per user, secrets management, execution resource limits, audit retention, backup/restore drills, and independent threat review.
+

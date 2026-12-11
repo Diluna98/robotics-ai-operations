@@ -87,3 +87,4 @@ Do not run the scanner against the Windows `state` directory if your current job
 ## Rollback
 
 Stop only the new supervisor (`docker compose @compose stop supervisor`), then restore the previous API source and rebuild the API image if you need to remove the new API endpoints. The separate incident ledger is not consulted by the worker and may be left in the volume. Do not delete the job database, the artifact volume, or the MLflow volume.
+

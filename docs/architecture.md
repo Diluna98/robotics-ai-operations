@@ -47,3 +47,4 @@ The multi incident evaluation harness can inventory recorded failed jobs, retrie
 ## Known gaps
 
 The platform has no PostgreSQL or multi host deployment, tenant authorization, hard resource limits, cancellation guarantee, complete dependency and asset hashes, pinned container digests, signed provenance records, or validated optimization policy. A real external lab pilot on held out robot data is still needed. See [acceptance gates](acceptance.md) and the [shared memory recovery case study](case_studies/shared_memory_recovery.md).
+

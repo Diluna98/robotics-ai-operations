@@ -31,3 +31,4 @@ Expected final outcome is `status = succeeded`, `attempts = 2`, and events conta
 Your YOLO validation is already completing in about five seconds, so manually watching its status and then stopping the worker is unreliable. The temporary probe deliberately holds exactly one job for 45 seconds. It uses a 12 second renewable lease so that, once killed, the regular worker can reclaim it shortly afterward. Its hold only applies to the **first** claim, so subsequent attempts are unaffected.
 
 The job will leave the `running` state only when the regular worker reacquires it after lease expiry. No Docker volumes or existing job records are deleted. The probe container is removed at the end of the test; results remain in the existing database.
+

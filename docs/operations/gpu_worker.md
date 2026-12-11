@@ -78,3 +78,4 @@ This returns the original CPU worker image. Do not submit `yolo_val` to it; it h
 * Do not load arbitrary `.pt` files from untrusted submitters. Catalog entries are operator controlled. API and MLflow remain bound to localhost and lack production user authorization or TLS.
 * We have not tested this Docker image on your Windows computer; the GPU and MLflow acceptance steps must be verified there.
 * After successful GPU worker execution, test restart recovery and job artifact reproducibility, then move to COCO 2017 validation or actual robot data for a meaningful evaluation.
+
