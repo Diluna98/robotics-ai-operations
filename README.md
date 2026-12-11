@@ -14,6 +14,14 @@ This updated animation follows the current platform, from a registered evaluatio
 
 <img src="docs/media/agentic_walkthrough.gif" alt="Animated six stage workflow: submit, execute, detect, investigate, audit, and operator controlled recovery" width="900">
 
+Part 1: shows the core Robotics AI Operations workflow, where the system detects a failed AI workload, analyzes the incident, selects a recovery action, and verifies whether the workload recovers successfully.
+
+https://github.com/user-attachments/assets/0f337225-ef4d-46d0-bf50-f89760719556
+
+Part 2: shows the GPU Agent extension, where a local LLM investigates failures using system evidence and previous experiment results, forms grounded hypotheses, and recommends the next action without directly bypassing the platform’s execution controls.
+
+https://github.com/user-attachments/assets/db0fc2af-6445-4def-9f2c-adb7b3769292
+
 **What the steps mean:** The FastAPI API submits a registered workload to SQLite. The Docker worker runs it and commits its result. The supervisor records supported incident classifications. A local Research Assistant bridge can invoke the v3 investigator with bounded evidence tools or the v4 grounded investigator. The v5.2 auditor checks a saved v4 report for questionable claims. Only a separate, explicit operator approval can submit a constrained replacement job.
 
 The investigator and auditor are advisory. A decision of `no_further_experiment` does not create a replacement job. The audit is not another LLM inference and does not establish causal truth.
